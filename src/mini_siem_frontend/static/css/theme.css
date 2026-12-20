@@ -366,3 +366,84 @@ pre code.hljs {
     color: var(--danger);
     font-weight: 600;
 }
+
+/* Phones ---------------------------------------------------------------- */
+
+@media (max-width: 640px) {
+    .container {
+        padding: 0 1rem 2rem;
+    }
+
+    .topbar {
+        margin-bottom: 1.25rem;
+    }
+
+    h1 {
+        font-size: 1.3rem;
+    }
+
+    /* 16px stops iOS Safari from zooming in when the box gets focus. */
+    input[type="text"] {
+        font-size: 16px;
+    }
+
+    /* Stack each event: id and time on one line, the JSON full width below. */
+    .table-wrap {
+        overflow-x: visible;
+        background: none;
+        border: 0;
+    }
+
+    table,
+    tbody,
+    tr,
+    td {
+        display: block;
+    }
+
+    thead {
+        display: none;
+    }
+
+    tbody tr {
+        margin-bottom: 0.75rem;
+        padding: 0.6rem 0.75rem 0.75rem;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+    }
+
+    tbody tr:hover td {
+        background: none;
+    }
+
+    td {
+        padding: 0;
+        border: 0;
+    }
+
+    td.col-id,
+    td.col-time {
+        display: inline-block;
+        width: auto;
+        margin-bottom: 0.5rem;
+    }
+
+    td.col-id::before {
+        content: "#";
+    }
+
+    td.col-time {
+        margin-left: 0.75rem;
+    }
+
+    td.empty {
+        padding: 1.5rem 0;
+    }
+
+    pre {
+        font-size: 0.75rem;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
+}
