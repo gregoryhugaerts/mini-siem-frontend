@@ -16,14 +16,21 @@
         <header class="topbar">
             <div class="container">
                 <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"></span>Mini SIEM</a>
-                <nav aria-label="Main">
-                    <ul class="nav">
-                        <li>
-                            <a href="/search"
-                               {% if request.path == "/search" %}aria-current="page"{% endif %}>Search</a>
-                        </li>
-                    </ul>
-                </nav>
+                {% if user %}
+                    <nav aria-label="Main" class="topbar-nav">
+                        <ul class="nav">
+                            <li>
+                                <a href="/search"
+                                   {% if request.path == "/search" %}aria-current="page"{% endif %}>Search</a>
+                            </li>
+                        </ul>
+                        <form method="post" action="{{ url_for('logout') }}" class="user-menu">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <span class="user-name">{{ user.username }}</span>
+                            <button type="submit" class="button">Log out</button>
+                        </form>
+                    </nav>
+                {% endif %}
             </div>
         </header>
         <main class="container">
