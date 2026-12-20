@@ -64,9 +64,9 @@ def test_results_render(client, backend):
         ],
     )
     html = client.get("/events/search?query=id>1").get_data(as_text=True)
-    assert "<td>7</td>" in html
+    assert ">7</td>" in html
     assert "01/01/2024 12:00:00" in html
-    assert "<td>8</td>" in html  # missing timestamp no longer crashes
+    assert ">8</td>" in html  # missing timestamp no longer crashes
     assert "a&amp;b &lt;script&gt;" in html  # readable and still escaped
     assert "<script>" not in html
 

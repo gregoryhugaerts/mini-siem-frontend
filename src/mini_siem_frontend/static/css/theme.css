@@ -1,0 +1,368 @@
+/* Mini SIEM dark theme. No framework: every style the app uses is here. */
+
+:root {
+    color-scheme: dark;
+
+    --bg: #0e1116;
+    --surface: #151a21;
+    --surface-2: #1b212a;
+    --border: #262e3a;
+    --border-strong: #364152;
+
+    --text: #d7dee8;
+    --text-muted: #8a96a8;
+    --text-faint: #5d6878;
+
+    --accent: #4fb3ff;
+    --accent-soft: rgba(79, 179, 255, 0.14);
+    --danger: #ff6b6b;
+    --danger-soft: rgba(255, 107, 107, 0.1);
+
+    /* JSON highlighting (highlight.js classes) */
+    --code-key: #7cc4ff;
+    --code-string: #a5d98a;
+    --code-number: #f2b36b;
+    --code-literal: #d49cff;
+    --code-punct: #6e7a8c;
+
+    --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+    --font-mono: ui-monospace, "SFMono-Regular", "JetBrains Mono", Menlo, Consolas, monospace;
+
+    --radius: 6px;
+    --space: 1rem;
+    --focus-ring: 0 0 0 3px var(--accent-soft);
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html {
+    -webkit-text-size-adjust: 100%;
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 15px/1.55 var(--font-sans);
+}
+
+a {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+h1 {
+    margin: 0 0 1.25rem;
+    font-size: 1.5rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+}
+
+/* Layout ---------------------------------------------------------------- */
+
+.container {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 1.5rem 3rem;
+}
+
+/* Top bar --------------------------------------------------------------- */
+
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    margin-bottom: 2rem;
+    background: rgba(14, 17, 22, 0.88);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+}
+
+.topbar .container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 3.25rem;
+    padding-bottom: 0;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: var(--text);
+    font-weight: 600;
+    letter-spacing: 0.01em;
+}
+
+.brand:hover {
+    text-decoration: none;
+}
+
+.brand-mark {
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 2px;
+    background: var(--accent);
+    box-shadow: 0 0 10px var(--accent);
+}
+
+.nav {
+    display: flex;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.nav a {
+    display: block;
+    padding: 0.35rem 0.75rem;
+    border-radius: var(--radius);
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+
+.nav a:hover {
+    color: var(--text);
+    background: var(--surface-2);
+    text-decoration: none;
+}
+
+.nav a[aria-current="page"] {
+    color: var(--text);
+    background: var(--surface-2);
+}
+
+/* Forms ----------------------------------------------------------------- */
+
+label {
+    display: block;
+    margin-bottom: 0.4rem;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+input[type="text"] {
+    width: 100%;
+    padding: 0.65rem 0.85rem;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    color: var(--text);
+    font: 0.95rem/1.4 var(--font-mono);
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+input[type="text"]::placeholder {
+    color: var(--text-faint);
+}
+
+input[type="text"]:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: var(--focus-ring);
+}
+
+.hint {
+    margin: 0.5rem 0 0;
+    color: var(--text-muted);
+    font-size: 0.8rem;
+}
+
+.hint code {
+    color: var(--text);
+    font-family: var(--font-mono);
+}
+
+/* Search ---------------------------------------------------------------- */
+
+.search-form {
+    margin-bottom: 1.5rem;
+}
+
+.results-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.6rem;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+}
+
+/* Hidden until htmx adds .htmx-request to it while a search is in flight,
+   so it takes no space the rest of the time. */
+.loading {
+    display: none;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0 0 1rem;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+}
+
+.spinner {
+    width: 0.9rem;
+    height: 0.9rem;
+    border: 2px solid var(--border-strong);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+}
+
+.loading.htmx-request {
+    display: flex;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .spinner {
+        animation-duration: 2s;
+    }
+}
+
+/* Tables ---------------------------------------------------------------- */
+
+.table-wrap {
+    overflow-x: auto;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+}
+
+th {
+    padding: 0.6rem 0.9rem;
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--border);
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-align: left;
+    text-transform: uppercase;
+}
+
+td {
+    padding: 0.6rem 0.9rem;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+}
+
+tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+tbody tr:hover td {
+    background: rgba(255, 255, 255, 0.02);
+}
+
+.col-id,
+.col-time {
+    width: 1%;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.empty {
+    padding: 2rem 0.9rem;
+    color: var(--text-muted);
+    text-align: center;
+}
+
+/* Code ------------------------------------------------------------------ */
+
+pre {
+    margin: 0;
+    padding: 0.6rem 0.75rem;
+    overflow-x: auto;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font: 0.8rem/1.5 var(--font-mono);
+}
+
+code {
+    font-family: var(--font-mono);
+}
+
+/* Query syntax must show exactly what was typed: no != -> ≠ style ligatures. */
+code,
+pre,
+input[type="text"] {
+    font-variant-ligatures: none;
+    font-feature-settings: "liga" 0, "calt" 0;
+}
+
+pre code.hljs {
+    padding: 0;
+    background: none;
+    color: var(--text);
+}
+
+.hljs-attr {
+    color: var(--code-key);
+}
+
+.hljs-string {
+    color: var(--code-string);
+}
+
+.hljs-number {
+    color: var(--code-number);
+}
+
+.hljs-literal,
+.hljs-keyword {
+    color: var(--code-literal);
+}
+
+.hljs-punctuation {
+    color: var(--code-punct);
+}
+
+/* Alerts ---------------------------------------------------------------- */
+
+.alert {
+    margin: 0;
+    padding: 0.75rem 1rem;
+    background: var(--danger-soft);
+    border: 1px solid rgba(255, 107, 107, 0.35);
+    border-left: 3px solid var(--danger);
+    border-radius: var(--radius);
+    color: var(--text);
+    font-size: 0.9rem;
+}
+
+.alert strong {
+    color: var(--danger);
+    font-weight: 600;
+}

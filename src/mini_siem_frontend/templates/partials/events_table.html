@@ -1,24 +1,29 @@
-<table>
-    <thead>
-        <tr>
-            <th>id</th>
-            <th>timestamp</th>
-            <th>data</th>
-        </tr>
-    </thead>
-    <tbody>
-        {% for event in events %}
+<div class="results-meta">
+    <span>{{ events|length }} event{{ "" if events|length == 1 else "s" }}</span>
+</div>
+<div class="table-wrap">
+    <table>
+        <thead>
             <tr>
-                <td>{{ event["id"] }}</td>
-                <td>{{ event["timestamp"]|format_datetime }}</td>
-                <td>
-                    <pre><code>{{ event["data"]|pretty_json }}</code></pre>
-                </td>
+                <th class="col-id">id</th>
+                <th class="col-time">timestamp</th>
+                <th>data</th>
             </tr>
-        {% else %}
-            <tr>
-                <td colspan="3">No events match this query.</td>
-            </tr>
-        {% endfor %}
-    </tbody>
-</table>
+        </thead>
+        <tbody>
+            {% for event in events %}
+                <tr>
+                    <td class="col-id">{{ event["id"] }}</td>
+                    <td class="col-time">{{ event["timestamp"]|format_datetime }}</td>
+                    <td>
+                        <pre><code class="language-json">{{ event["data"]|pretty_json }}</code></pre>
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td class="empty" colspan="3">No events match this query.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>

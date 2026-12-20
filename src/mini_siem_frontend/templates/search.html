@@ -3,25 +3,37 @@
     Search Events
 {% endblock title %}
 {% block head %}
-    <link rel="stylesheet"
-          href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/default.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 {% endblock head %}
 {% block content %}
     <h1>Search Events</h1>
     <form id="search-form"
+          class="search-form"
           hx-get="/events/search"
           hx-target="#search-results"
           hx-indicator="#search-indicator">
-        <label for="query">Search query:</label>
-        <input type="text" id="query" name="query">
+        <label for="query">Query</label>
+        <input type="text"
+               id="query"
+               name="query"
+               autocomplete="off"
+               spellcheck="false"
+               autofocus
+               placeholder='data.src_ip = "10.0.0.5" and data.alert.severity <= 2'>
+        <p class="hint">
+            Press Enter to search. Fields: <code>id</code>, <code>timestamp</code>, <code>source</code>, <code>data.&lt;path&gt;</code>.
+            Operators: <code>= != &lt; &gt; &lt;= &gt;= in ~ !~</code>, combined with <code>and</code>, <code>or</code>, <code>not</code>.
+        </p>
     </form>
+    <p id="search-indicator" class="loading htmx-indicator" role="status">
+        <span class="spinner" aria-hidden="true"></span>Searching…
+    </p>
     <div id="search-results"></div>
-    <p id="search-indicator" class="htmx-indicator" aria-busy="true">Searching…</p>
 {% endblock content %}
 {% block scripts %}
-    <script>document.body.addEventListener('htmx:afterSwap', function() {
-    hljs.highlightAll()
-})
+    <script>
+        document.body.addEventListener('htmx:afterSwap', function() {
+            hljs.highlightAll()
+        })
     </script>
 {% endblock scripts %}

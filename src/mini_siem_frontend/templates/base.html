@@ -3,33 +3,32 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta name="color-scheme" content="dark">
         <title>Mini SIEM
             {% block title %}{% endblock %}
         </title>
         <link rel="stylesheet"
-              href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css" />
+              href="{{ url_for('static', filename='css/theme.css') }}">
         <script src="https://unpkg.com/htmx.org@2.0.2"></script>
         {% block head %}{% endblock %}
     </head>
     <body>
-        <div class="container">
-            <nav>
-                <ul>
-                    <li>
-                        <strong>Mini Siem</strong>
-                    </li>
-                </ul>
-                <ul>
-                    <li>
-                        <a href="/" class={{"secondary" if request.path=="/" else "contrast" }}>Home</a>
-                    </li>
-                    <li>
-                        <a href="/search" class={{"secondary" if request.path=="/search" else "contrast" }}>Search</a>
-                    </li>
-                </ul>
-            </nav>
+        <header class="topbar">
+            <div class="container">
+                <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"></span>Mini SIEM</a>
+                <nav aria-label="Main">
+                    <ul class="nav">
+                        <li>
+                            <a href="/search"
+                               {% if request.path == "/search" %}aria-current="page"{% endif %}>Search</a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        </header>
+        <main class="container">
             {% block content %}{% endblock %}
-        </div>
+        </main>
         {% block scripts %}{% endblock %}
     </body>
 </html>
