@@ -196,6 +196,11 @@ input[type="text"]:focus {
     margin-bottom: 1.5rem;
 }
 
+/* Paging scrolls the results into view; keep them clear of the sticky top bar. */
+#search-results {
+    scroll-margin-top: 4.5rem;
+}
+
 .results-meta {
     display: flex;
     align-items: center;
@@ -203,6 +208,40 @@ input[type="text"]:focus {
     margin-bottom: 0.6rem;
     color: var(--text-muted);
     font-size: 0.85rem;
+}
+
+.results-footer {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 0.75rem;
+}
+
+.pager {
+    display: flex;
+    gap: 0.4rem;
+}
+
+.button {
+    padding: 0.35rem 0.75rem;
+    background: var(--surface-2);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    color: var(--text);
+    font: inherit;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+}
+
+.button:hover:not(:disabled) {
+    background: var(--surface);
+    border-color: var(--accent);
+}
+
+.button:disabled {
+    color: var(--text-faint);
+    border-color: var(--border);
+    cursor: default;
 }
 
 /* Hidden until htmx adds .htmx-request to it while a search is in flight,
@@ -439,6 +478,11 @@ pre code.hljs {
 
     td.empty {
         padding: 1.5rem 0;
+    }
+
+    .results-meta {
+        flex-wrap: wrap;
+        gap: 0.5rem;
     }
 
     pre {

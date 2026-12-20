@@ -1,5 +1,16 @@
 <div class="results-meta">
-    <span>{{ events|length }} event{{ "" if events|length == 1 else "s" }}</span>
+    <span>
+        {% if events %}
+            {% if total > events|length %}
+                Showing {{ "{:,}".format(first) }}–{{ "{:,}".format(last) }} of {{ "{:,}".format(total) }} events
+            {% else %}
+                {{ total }} event{{ "" if total == 1 else "s" }}
+            {% endif %}
+        {% else %}
+            {{ "{:,}".format(total) }} event{{ "" if total == 1 else "s" }}
+        {% endif %}
+    </span>
+    {% include "partials/pager.html" %}
 </div>
 <div class="table-wrap">
     <table>
@@ -21,9 +32,18 @@
                 </tr>
             {% else %}
                 <tr>
-                    <td class="empty" colspan="3">No events match this query.</td>
+                    <td class="empty" colspan="3">
+                        {% if total %}
+                            This page is past the last result.
+                        {% else %}
+                            No events match this query.
+                        {% endif %}
+                    </td>
                 </tr>
             {% endfor %}
         </tbody>
     </table>
 </div>
+{% if events and next_url %}
+    <div class="results-footer">{% include "partials/pager.html" %}</div>
+{% endif %}

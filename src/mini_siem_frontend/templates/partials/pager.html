@@ -1,0 +1,16 @@
+{% if prev_url or next_url %}
+    <nav class="pager" aria-label="Result pages">
+        <button type="button"
+                class="button"
+                {% if prev_url %}hx-get="{{ prev_url }}"{% else %}disabled{% endif %}
+                hx-target="#search-results"
+                hx-swap="innerHTML show:#search-results:top"
+                hx-indicator="#search-indicator">← Newer</button>
+        <button type="button"
+                class="button"
+                {% if next_url %}hx-get="{{ next_url }}"{% else %}disabled{% endif %}
+                hx-target="#search-results"
+                hx-swap="innerHTML show:#search-results:top"
+                hx-indicator="#search-indicator">Older →</button>
+    </nav>
+{% endif %}

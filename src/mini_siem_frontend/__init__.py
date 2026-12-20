@@ -22,6 +22,7 @@ toolbar = DebugToolbarExtension(app)
 # e.g. MINI_SIEM_API_URL=http://10.0.0.2:8000
 API_URL = os.environ.get("MINI_SIEM_API_URL", "http://localhost:8000").rstrip("/")
 API_TIMEOUT = float(os.environ.get("MINI_SIEM_API_TIMEOUT", "10"))
+PAGE_SIZE = int(os.environ.get("MINI_SIEM_PAGE_SIZE", "50"))
 
 
 @app.template_filter()
@@ -63,10 +64,11 @@ def search_events():
     query = (request.args.get("query") or "").strip()
     if not query:
         return _error('Enter a query, for example: data.src_ip = "10.0.0.5"')
+    page = max(1, request.args.get("page", 1, type=int))
     try:
         response = requests.get(
             f"{API_URL}/events/search",
-            params={"query": query},
+            params={"query": query, "limit": PAGE_SIZE, "offset": (page - 1) * PAGE_SIZE},
             timeout=API_TIMEOUT,
         )
     except requests.RequestException:
@@ -79,7 +81,23 @@ def search_events():
         app.logger.error("Backend returned %s: %s", response.status_code, response.text)
         return _error(f"The backend returned an error ({response.status_code}).")
 
-    return render_template("partials/events_table.html", events=response.json())
+    result = response.json()
+    events = result["items"]
+    total = result["total"]
+    first = (page - 1) * PAGE_SIZE + 1
+    return render_template(
+        "partials/events_table.html",
+        events=events,
+        total=total,
+        first=first,
+        last=first + len(events) - 1,
+        prev_url=url_for("search_events", query=query, page=page - 1) if page > 1 else None,
+        next_url=(
+            url_for("search_events", query=query, page=page + 1)
+            if page * PAGE_SIZE < total
+            else None
+        ),
+    )
 
 
 @app.route("/", methods=["GET"])
