@@ -13,13 +13,17 @@ dependencies = [
 ]
 
 [project.scripts]
-hello = "mini_siem_frontend:hello"
+mini-siem-frontend = "mini_siem_frontend:main"
 
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
-[tool.uv]
-dev-dependencies = [
+[dependency-groups]
+dev = [
     "djlint>=1.35.2",
+    "pytest>=8.3.3",
 ]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,8 +1,10 @@
 <table>
     <thead>
-        <th>id</th>
-        <th>timestamp</th>
-        <th>data</th>
+        <tr>
+            <th>id</th>
+            <th>timestamp</th>
+            <th>data</th>
+        </tr>
     </thead>
     <tbody>
         {% for event in events %}
@@ -10,8 +12,12 @@
                 <td>{{ event["id"] }}</td>
                 <td>{{ event["timestamp"]|format_datetime }}</td>
                 <td>
-                    <pre><code>{{ event["data"]|tojson(4) }}</code></pre>
+                    <pre><code>{{ event["data"]|pretty_json }}</code></pre>
                 </td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="3">No events match this query.</td>
             </tr>
         {% endfor %}
     </tbody>
