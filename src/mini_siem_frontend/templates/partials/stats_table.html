@@ -1,0 +1,48 @@
+<div class="results-meta">
+    <span>
+        {% if count and total > count %}
+            Showing {{ "{:,}".format(first) }}–{{ "{:,}".format(last) }} of {{ "{:,}".format(total) }} rows
+        {% else %}
+            {{ "{:,}".format(total) }} row{{ "" if total == 1 else "s" }}
+        {% endif %}
+    </span>
+    {% include "partials/pager.html" %}
+</div>
+<div class="table-wrap">
+    <table class="stats-table">
+        <thead>
+            <tr>
+                {% for column in columns %}<th>{{ column }}</th>{% endfor %}
+                <th class="col-events"><span class="visually-hidden">Events</span></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row, row_query in rows %}
+                <tr>
+                    {% for column in columns %}
+                        <td data-label="{{ column }}">{{ row[column]|stats_value }}</td>
+                    {% endfor %}
+                    <td class="col-events">
+                        {% if row_query is not none %}
+                            <a href="{{ url_for('search', query=row_query) }}"
+                               title="{{ row_query }}">Events →</a>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td class="empty" colspan="{{ columns|length + 1 }}">
+                        {% if total %}
+                            This page is past the last row.
+                        {% else %}
+                            Nothing matches this query.
+                        {% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% if count and next_url %}
+    <div class="results-footer">{% include "partials/pager.html" %}</div>
+{% endif %}

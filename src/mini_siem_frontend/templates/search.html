@@ -20,10 +20,12 @@
                autocomplete="off"
                spellcheck="false"
                autofocus
+               value="{{ query }}"
                placeholder='data.src_ip = "10.0.0.5" and data.alert.severity <= 2'>
         <p class="hint">
             Press Enter to search, or leave it empty for all events. Fields: <code>id</code>, <code>timestamp</code>, <code>source</code>, <code>data.&lt;path&gt;</code>.
             Operators: <code>= != &lt; &gt; &lt;= &gt;= in ~ !~ startswith endswith</code>, combined with <code>and</code>, <code>or</code>, <code>not</code>.
+            Count and group with <code>| stats count by data.&lt;path&gt;</code>.
             <a href="https://github.com/gregoryhugaerts/mini-siem/blob/main/docs/query-syntax.md" target="_blank" rel="noopener noreferrer">Syntax reference</a>
         </p>
     </form>

@@ -391,6 +391,28 @@ tbody tr:hover td {
     white-space: nowrap;
 }
 
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.stats-table td {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+.stats-table .col-events {
+    width: 1%;
+    white-space: nowrap;
+    font-family: var(--font-sans);
+    text-align: right;
+}
+
 .empty {
     padding: 2rem 0.9rem;
     color: var(--text-muted);
@@ -539,6 +561,23 @@ pre code.hljs {
 
     td.empty {
         padding: 1.5rem 0;
+    }
+
+    /* Stats rows: each cell labelled with its column, as the header is hidden. */
+    .stats-table td[data-label] {
+        padding: 0.1rem 0;
+    }
+
+    .stats-table td[data-label]::before {
+        content: attr(data-label) ": ";
+        color: var(--text-muted);
+        font-family: var(--font-sans);
+    }
+
+    .stats-table td.col-events {
+        width: auto;
+        margin-top: 0.4rem;
+        text-align: left;
     }
 
     .user-name {

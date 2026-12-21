@@ -2,6 +2,7 @@ import hmac
 import json
 import math
 import os
+import re
 import secrets
 from datetime import datetime, timedelta
 
@@ -177,6 +178,26 @@ def format_datetime(value, format="medium"):
     return babel.dates.format_datetime(value, format)
 
 
+_ISO_DATETIME = re.compile(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?$")
+
+
+@app.template_filter()
+def stats_value(value):
+    """A stats cell: times formatted like event timestamps, numbers grouped,
+    nested values as JSON, missing values as a dash."""
+    if value is None:
+        return "–"
+    if isinstance(value, bool) or isinstance(value, (dict, list)):
+        return json.dumps(value, ensure_ascii=False)
+    if isinstance(value, int):
+        return "{:,}".format(value)
+    if isinstance(value, float):
+        return "{:,.2f}".format(value).rstrip("0").rstrip(".")
+    if isinstance(value, str) and _ISO_DATETIME.match(value):
+        return format_datetime(value)
+    return value
+
+
 @app.template_filter()
 def pretty_json(value):
     # Unlike Jinja's tojson, this doesn't turn &, <, > and ' into \uXXXX
@@ -225,21 +246,36 @@ def search_events():
         return _error(f"The backend returned an error ({response.status_code}).")
 
     result = response.json()
-    events = result["items"]
     total = result["total"]
     first = (page - 1) * PAGE_SIZE + 1
-    return render_template(
-        "partials/events_table.html",
-        events=events,
+    pages = dict(
         total=total,
         first=first,
-        last=first + len(events) - 1,
         prev_url=url_for("search_events", query=query, page=page - 1) if page > 1 else None,
         next_url=(
             url_for("search_events", query=query, page=page + 1)
             if page * PAGE_SIZE < total
             else None
         ),
+    )
+    if "columns" in result:  # a `| stats` query: grouped rows
+        rows = result["rows"]
+        return render_template(
+            "partials/stats_table.html",
+            columns=result["columns"],
+            rows=zip(rows, result.get("row_queries") or [None] * len(rows)),
+            count=len(rows),
+            last=first + len(rows) - 1,
+            prev_label="← Previous",
+            next_label="Next →",
+            **pages,
+        )
+    events = result["items"]
+    return render_template(
+        "partials/events_table.html",
+        events=events,
+        last=first + len(events) - 1,
+        **pages,
     )
 
 
@@ -250,7 +286,8 @@ def index():
 
 @app.route("/search", methods=["GET"])
 def search():
-    return render_template("search.html")
+    # ?query= prefills the box (and runs it): drill-down links from stats rows.
+    return render_template("search.html", query=request.args.get("query", ""))
 
 
 def main():

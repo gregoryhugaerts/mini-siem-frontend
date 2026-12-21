@@ -5,12 +5,12 @@
                 {% if prev_url %}hx-get="{{ prev_url }}"{% else %}disabled{% endif %}
                 hx-target="#search-results"
                 hx-swap="innerHTML show:#search-results:top"
-                hx-indicator="#search-indicator">← Newer</button>
+                hx-indicator="#search-indicator">{{ prev_label|default("← Newer") }}</button>
         <button type="button"
                 class="button"
                 {% if next_url %}hx-get="{{ next_url }}"{% else %}disabled{% endif %}
                 hx-target="#search-results"
                 hx-swap="innerHTML show:#search-results:top"
-                hx-indicator="#search-indicator">Older →</button>
+                hx-indicator="#search-indicator">{{ next_label|default("Older →") }}</button>
     </nav>
 {% endif %}

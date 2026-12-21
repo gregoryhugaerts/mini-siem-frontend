@@ -403,3 +403,58 @@ def test_session_without_token_counts_as_logged_out(anon):
     with anon.session_transaction() as sess:
         sess["user"] = USER
     assert anon.get("/search").status_code == 302
+
+
+def stats_page(rows, columns, queries=None, total=None, limit=50, offset=0):
+    return {
+        "columns": columns,
+        "rows": rows,
+        "row_queries": queries if queries is not None else [None] * len(rows),
+        "total": len(rows) if total is None else total,
+        "limit": limit,
+        "offset": offset,
+    }
+
+
+def test_stats_results_render_as_a_table(client, backend):
+    backend.response = FakeResponse(200, stats_page(
+        [{"time": "2024-05-01T09:05:00", "data.IpAddress": "10.20.0.33", "count": 1234, "avg": 2.5,
+          "users": None}],
+        ["time", "data.IpAddress", "count", "avg", "users"],
+        queries=['data.IpAddress = "10.20.0.33" and timestamp >= "2024-05-01T09:05:00"'],
+    ))
+    html = client.get("/events/search?query=| stats count by data.IpAddress").get_data(as_text=True)
+    assert "<th>data.IpAddress</th>" in html and "<th>count</th>" in html
+    assert "01/05/2024 09:05:00" in html  # times formatted like event timestamps
+    assert ">1,234<" in html and ">2.5<" in html and ">–<" in html
+    assert "1 row" in html and "event" not in html.split("<table")[0]
+    # Drill-down: a link to the search page with the row's query.
+    assert 'href="/search?query=data.IpAddress' in html
+    assert "Events →" in html
+
+
+def test_stats_rows_without_query_have_no_link(client, backend):
+    backend.response = FakeResponse(200, stats_page([{"data.x": None, "count": 2}], ["data.x", "count"]))
+    html = client.get("/events/search?query=| stats count by data.x").get_data(as_text=True)
+    assert "Events →" not in html
+
+
+def test_stats_paging_uses_previous_next(client, backend, monkeypatch):
+    monkeypatch.setattr(frontend, "PAGE_SIZE", 2)
+    backend.response = FakeResponse(200, stats_page(
+        [{"n": 3, "count": 1}, {"n": 4, "count": 1}], ["n", "count"], total=5, limit=2, offset=2))
+    html = client.get("/events/search?query=| stats count by data.n&page=2").get_data(as_text=True)
+    assert "Showing 3–4 of 5 rows" in html
+    assert "← Previous" in html and "Next →" in html
+    assert backend.calls[0][1]["params"]["offset"] == 2
+
+
+def test_empty_stats_result(client, backend):
+    backend.response = FakeResponse(200, stats_page([], ["count"]))
+    html = client.get("/events/search?query=| stats count").get_data(as_text=True)
+    assert "Nothing matches this query." in html
+
+
+def test_search_page_prefills_query(client):
+    html = client.get("/search", query_string={"query": 'data.user = "a&b"'}).get_data(as_text=True)
+    assert 'value="data.user = &#34;a&amp;b&#34;"' in html
