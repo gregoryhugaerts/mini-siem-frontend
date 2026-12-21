@@ -27,4 +27,4 @@ The frontend talks to the backend over HTTP, so the two can run on different mac
 uv run mini-siem-frontend
 ```
 
-Log in with an account created by the backend's `mini-siem-users create`.
+Log in with an account created by the backend's `mini-siem-users create`. The search box uses the backend's query language; see the [query syntax reference](https://github.com/gregoryhugaerts/mini-siem/blob/main/docs/query-syntax.md).
