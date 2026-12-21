@@ -141,10 +141,28 @@ def test_backend_server_error(client, backend):
     assert "The backend returned an error (500)" in html
 
 
-def test_empty_query_skips_backend(client, backend):
-    html = client.get("/events/search?query=+").get_data(as_text=True)
-    assert "Enter a query" in html
-    assert backend.calls == []
+@pytest.mark.parametrize("url", ["/events/search", "/events/search?query=+"])
+def test_empty_query_lists_all_events(client, backend, url):
+    backend.response = FakeResponse(200, page([{"id": 7, "timestamp": None, "source": 1, "data": {}}], total=1))
+    html = client.get(url).get_data(as_text=True)
+    (called, kwargs), = backend.calls
+    assert called.endswith("/events")
+    assert "query" not in kwargs["params"]
+    assert kwargs["params"]["offset"] == 0
+    assert "Enter a query" not in html
+
+
+def test_empty_query_pages(client, backend):
+    backend.response = FakeResponse(200, page([], total=500))
+    client.get("/events/search?query=&page=3")
+    (called, kwargs), = backend.calls
+    assert called.endswith("/events")
+    assert kwargs["params"]["offset"] == 2 * frontend.PAGE_SIZE
+
+
+def test_search_page_loads_events_on_open(client):
+    html = client.get("/search").get_data(as_text=True)
+    assert 'hx-trigger="submit, load"' in html
 
 
 def test_home_redirects_to_search(client):

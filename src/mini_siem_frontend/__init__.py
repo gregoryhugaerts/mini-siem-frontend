@@ -201,15 +201,14 @@ def _backend_detail(response: requests.Response) -> str | None:
 @app.route("/events/search", methods=["GET"])
 def search_events():
     query = (request.args.get("query") or "").strip()
-    if not query:
-        return _error('Enter a query, for example: data.src_ip = "10.0.0.5"')
     page = max(1, request.args.get("page", 1, type=int))
+    params = {"limit": PAGE_SIZE, "offset": (page - 1) * PAGE_SIZE}
     try:
-        response = _api(
-            "GET",
-            "/events/search",
-            params={"query": query, "limit": PAGE_SIZE, "offset": (page - 1) * PAGE_SIZE},
-        )
+        if query:
+            response = _api("GET", "/events/search", params={"query": query, **params})
+        else:
+            # No query: every event, newest first.
+            response = _api("GET", "/events", params=params)
     except requests.RequestException:
         app.logger.exception("Request to the backend failed")
         return _error(f"Could not reach the Mini SIEM backend at {API_URL}.")
