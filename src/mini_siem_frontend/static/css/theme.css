@@ -205,7 +205,9 @@ label {
 }
 
 input[type="text"],
-input[type="password"] {
+input[type="password"],
+textarea,
+select {
     width: 100%;
     padding: 0.65rem 0.85rem;
     background: var(--surface);
@@ -216,12 +218,15 @@ input[type="password"] {
     transition: border-color 0.15s, box-shadow 0.15s;
 }
 
-input[type="text"]::placeholder {
+input[type="text"]::placeholder,
+textarea::placeholder {
     color: var(--text-faint);
 }
 
 input[type="text"]:focus,
-input[type="password"]:focus {
+input[type="password"]:focus,
+textarea:focus,
+select:focus {
     outline: none;
     border-color: var(--accent);
     box-shadow: var(--focus-ring);
@@ -438,7 +443,8 @@ code {
 /* Query syntax must show exactly what was typed: no != -> ≠ style ligatures. */
 code,
 pre,
-input[type="text"] {
+input[type="text"],
+textarea {
     font-variant-ligatures: none;
     font-feature-settings: "liga" 0, "calt" 0;
 }
@@ -505,7 +511,9 @@ pre code.hljs {
 
     /* 16px stops iOS Safari from zooming in when the box gets focus. */
     input[type="text"],
-    input[type="password"] {
+    input[type="password"],
+    textarea,
+    select {
         font-size: 16px;
     }
 
@@ -601,5 +609,278 @@ pre code.hljs {
         font-size: 0.75rem;
         white-space: pre-wrap;
         overflow-wrap: anywhere;
+    }
+}
+
+/* Messages after an action ---------------------------------------------- */
+
+.flash {
+    margin: 0 0 1rem;
+    padding: 0.6rem 1rem;
+    background: var(--accent-soft);
+    border-left: 3px solid var(--accent);
+    border-radius: var(--radius);
+    font-size: 0.9rem;
+}
+
+.flash-error {
+    background: var(--danger-soft);
+    border-left-color: var(--danger);
+}
+
+.subtle {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    font-weight: normal;
+}
+
+.empty-state {
+    padding: 2rem 0;
+    color: var(--text-muted);
+    text-align: center;
+}
+
+a.button {
+    display: inline-block;
+    color: var(--text);
+    text-decoration: none;
+}
+
+.button-danger:hover:not(:disabled) {
+    border-color: var(--danger);
+    color: var(--danger);
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.actions form {
+    margin: 0;
+}
+
+.page-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+/* Severity badges ------------------------------------------------------- */
+
+.badge {
+    display: inline-block;
+    padding: 0.1rem 0.5rem;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    background: var(--surface-2);
+    color: var(--text-muted);
+    border: 1px solid var(--border-strong);
+}
+
+.badge-medium {
+    color: var(--code-number);
+    border-color: rgba(242, 179, 107, 0.4);
+}
+
+.badge-high {
+    color: #ff9f6b;
+    border-color: rgba(255, 159, 107, 0.5);
+    background: rgba(255, 159, 107, 0.1);
+}
+
+.badge-critical {
+    color: #fff;
+    border-color: var(--danger);
+    background: var(--danger);
+}
+
+/* Alert and rule cards -------------------------------------------------- */
+
+.tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    margin-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+}
+
+.tabs a {
+    padding: 0.45rem 0.8rem;
+    color: var(--text-muted);
+    text-decoration: none;
+    border-bottom: 2px solid transparent;
+    font-size: 0.9rem;
+}
+
+.tabs a[aria-current="page"] {
+    color: var(--text);
+    border-bottom-color: var(--accent);
+}
+
+.tabs .tabs-clear {
+    margin-left: auto;
+}
+
+.alert-card,
+.rule-card {
+    margin-bottom: 0.75rem;
+    padding: 0.8rem 1rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--border-strong);
+    border-radius: var(--radius);
+}
+
+.alert-card.severity-high,
+.rule-card:has(.badge-high) {
+    border-left-color: #ff9f6b;
+}
+
+.alert-card.severity-critical,
+.rule-card:has(.badge-critical) {
+    border-left-color: var(--danger);
+}
+
+.alert-card.status-closed,
+.rule-card.rule-disabled {
+    opacity: 0.65;
+}
+
+.alert-card header,
+.rule-card header,
+.alert-card footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+.alert-card footer {
+    justify-content: space-between;
+    margin-top: 0.5rem;
+}
+
+.alert-title,
+.rule-name {
+    color: var(--text);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.alert-status {
+    color: var(--text-muted);
+    font-size: 0.8rem;
+}
+
+.alert-card time,
+.rule-alerts {
+    margin-left: auto;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+}
+
+.alert-summary {
+    margin: 0.5rem 0 0;
+    font-family: var(--font-mono);
+    font-size: 0.88rem;
+    overflow-wrap: anywhere;
+}
+
+.alert-card p.subtle {
+    margin: 0.3rem 0 0;
+}
+
+.rule-card p {
+    margin: 0.5rem 0;
+}
+
+.rule-query {
+    margin: 0.5rem 0;
+    padding: 0.5rem 0.75rem;
+    background: var(--bg);
+    border-radius: var(--radius);
+    font-size: 0.85rem;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+/* Rule form ------------------------------------------------------------- */
+
+.rule-form label {
+    margin-top: 1rem;
+}
+
+.rule-form textarea {
+    resize: vertical;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.75rem;
+}
+
+.rule-form label.checkbox {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--text);
+    font-size: 0.9rem;
+}
+
+.rule-form label.checkbox input {
+    width: auto;
+}
+
+.rule-form .actions {
+    margin-top: 1.25rem;
+}
+
+.backtest {
+    margin-top: 1.5rem;
+}
+
+.backtest-summary {
+    padding: 0.75rem 1rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+}
+
+@media (max-width: 640px) {
+    .topbar-nav {
+        gap: 0.5rem;
+    }
+
+    .nav a {
+        padding: 0.35rem 0.5rem;
+    }
+
+    .topbar .button {
+        white-space: nowrap;
+    }
+
+    .form-row {
+        grid-template-columns: 1fr;
+    }
+
+    .alert-card time,
+    .rule-alerts {
+        margin-left: 0;
+        width: 100%;
+    }
+}
+
+/* Three nav links and Log out don't fit next to the name on small phones. */
+@media (max-width: 420px) {
+    .brand-text {
+        display: none;
     }
 }

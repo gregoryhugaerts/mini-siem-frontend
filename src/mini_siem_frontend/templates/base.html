@@ -15,13 +15,21 @@
     <body>
         <header class="topbar">
             <div class="container">
-                <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"></span>Mini SIEM</a>
+                <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"></span><span class="brand-text">Mini SIEM</span></a>
                 {% if user %}
                     <nav aria-label="Main" class="topbar-nav">
                         <ul class="nav">
                             <li>
                                 <a href="/search"
                                    {% if request.path == "/search" %}aria-current="page"{% endif %}>Search</a>
+                            </li>
+                            <li>
+                                <a href="/alerts"
+                                   {% if request.path.startswith("/alerts") %}aria-current="page"{% endif %}>Alerts</a>
+                            </li>
+                            <li>
+                                <a href="/rules"
+                                   {% if request.path.startswith("/rules") %}aria-current="page"{% endif %}>Rules</a>
                             </li>
                         </ul>
                         <form method="post" action="{{ url_for('logout') }}" class="user-menu">
@@ -34,6 +42,11 @@
             </div>
         </header>
         <main class="container">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% for category, message in messages %}
+                    <p class="flash {{ 'flash-error' if category == 'error' else '' }}" role="status">{{ message }}</p>
+                {% endfor %}
+            {% endwith %}
             {% block content %}{% endblock %}
         </main>
         {% block scripts %}{% endblock %}

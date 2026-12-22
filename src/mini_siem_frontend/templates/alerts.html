@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}
+    Alerts
+{% endblock title %}
+{% block content %}
+    <h1>Alerts{% if rule_name %} <span class="subtle">from {{ rule_name }}</span>{% endif %}</h1>
+    <nav class="tabs" aria-label="Alert status">
+        {% for name in tabs %}
+            <a href="{{ link(status=name, page=None) }}"
+               {% if name == tab %}aria-current="page"{% endif %}>{{ name|capitalize }}</a>
+        {% endfor %}
+        {% if rule_id %}<a class="tabs-clear" href="{{ url_for('alerts', status=tab) }}">All rules ×</a>{% endif %}
+    </nav>
+    <div class="results-meta">
+        <span>
+            {% if alerts and total > alerts|length %}
+                Showing {{ "{:,}".format(first) }}–{{ "{:,}".format(first + alerts|length - 1) }} of {{ "{:,}".format(total) }} alerts
+            {% else %}
+                {{ "{:,}".format(total) }} alert{{ "" if total == 1 else "s" }}
+            {% endif %}
+        </span>
+        {% include "partials/pager.html" %}
+    </div>
+    {% for alert in alerts %}
+        <article class="alert-card severity-{{ alert.severity }} status-{{ alert.status }}">
+            <header>
+                <span class="badge badge-{{ alert.severity }}">{{ alert.severity }}</span>
+                <a class="alert-title" href="{{ url_for('alerts', rule_id=alert.rule_id, status=tab) }}">{{ alert.title }}</a>
+                <span class="alert-status">{{ alert.status }}</span>
+                <time datetime="{{ alert.created_at }}">{{ alert.created_at|format_datetime }}</time>
+            </header>
+            <p class="alert-summary">{{ alert.summary }}</p>
+            {% if alert.updated_by %}
+                <p class="subtle">{{ alert.status|capitalize }} by {{ alert.updated_by }}, {{ alert.updated_at|format_datetime }}{% if alert.note %}: {{ alert.note }}{% endif %}</p>
+            {% endif %}
+            <footer>
+                {% if alert.query is not none %}
+                    <a href="{{ url_for('search', query=alert.query) }}" title="{{ alert.query }}">Events ({{ "{:,}".format(alert.count) }}) →</a>
+                {% endif %}
+                <span class="actions">
+                    {% for status, label in [("acknowledged", "Acknowledge"), ("closed", "Close"), ("open", "Reopen")] %}
+                        {% if (status == "acknowledged" and alert.status == "open")
+                              or (status == "closed" and alert.status != "closed")
+                              or (status == "open" and alert.status == "closed") %}
+                            <form method="post" action="{{ url_for('alert_status', alert_id=alert.id) }}">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <input type="hidden" name="next" value="{{ here }}">
+                                <input type="hidden" name="status" value="{{ status }}">
+                                <button type="submit" class="button">{{ label }}</button>
+                            </form>
+                        {% endif %}
+                    {% endfor %}
+                </span>
+            </footer>
+        </article>
+    {% else %}
+        <p class="empty-state">
+            {% if total %}
+                This page is past the last alert.
+            {% elif tab == "active" %}
+                No open alerts. <a href="{{ url_for('rules') }}">Rules</a> raise them when their query matches.
+            {% else %}
+                No {{ tab if tab != "all" else "" }} alerts.
+            {% endif %}
+        </p>
+    {% endfor %}
+    {% if alerts and next_url %}
+        <div class="results-footer">{% include "partials/pager.html" %}</div>
+    {% endif %}
+{% endblock content %}

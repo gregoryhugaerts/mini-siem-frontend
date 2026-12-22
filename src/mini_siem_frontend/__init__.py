@@ -290,6 +290,10 @@ def search():
     return render_template("search.html", query=request.args.get("query", ""))
 
 
+# Alerts and rules pages register their routes on `app`.
+from mini_siem_frontend import views_rules  # noqa: E402, F401
+
+
 def main():
     # Debug mode (and the debug toolbar) only when FLASK_DEBUG=1 is set.
     app.run(debug=os.environ.get("FLASK_DEBUG", "").lower() in ("1", "true"))

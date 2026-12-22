@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}
+    {{ "Edit rule" if rule_id else "New rule" }}
+{% endblock title %}
+{% block content %}
+    <h1>{{ "Edit rule" if rule_id else "New rule" }}</h1>
+    {% if error %}
+        <p class="alert" role="alert"><strong>Not saved:</strong> {{ error }}</p>
+    {% endif %}
+    <form method="post" class="rule-form" id="rule-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label for="name">Name</label>
+        <input type="text" id="name" name="name" required maxlength="200" value="{{ rule.name }}">
+        <label for="query">Query</label>
+        <textarea id="query"
+                  name="query"
+                  required
+                  rows="4"
+                  spellcheck="false"
+                  placeholder="data.EventID = 4625 | stats count, dc(data.TargetUserName) as users by data.IpAddress | where users > 5">{{ rule.query }}</textarea>
+        <p class="hint">
+            A filter alerts on new matching events. With <code>| stats</code> each result row is an alert.
+            <a href="https://github.com/gregoryhugaerts/mini-siem/blob/main/docs/query-syntax.md" target="_blank" rel="noopener noreferrer">Syntax reference</a>
+        </p>
+        <div class="form-row">
+            <div>
+                <label for="severity">Severity</label>
+                <select id="severity" name="severity">
+                    {% for s in severities %}
+                        <option value="{{ s }}" {% if s == rule.severity %}selected{% endif %}>{{ s }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label for="interval">Run every</label>
+                <input type="text" id="interval" name="interval" value="{{ rule.interval }}" placeholder="5m" pattern="\d+[smhdw]">
+            </div>
+            <div>
+                <label for="window">Look back <span class="subtle">(stats)</span></label>
+                <input type="text" id="window" name="window" value="{{ rule.window or '' }}" placeholder="same as interval" pattern="\d+[smhdw]">
+            </div>
+        </div>
+        <label for="description">Description <span class="subtle">(what it means, what to do)</span></label>
+        <textarea id="description" name="description" rows="2">{{ rule.description }}</textarea>
+        <label class="checkbox">
+            <input type="checkbox" name="enabled" {% if rule.enabled %}checked{% endif %}>
+            Enabled
+        </label>
+        <div class="actions">
+            <button type="submit" class="button button-primary">Save</button>
+            <button type="button"
+                    class="button"
+                    hx-post="{{ url_for('test_rule') }}"
+                    hx-include="#rule-form"
+                    hx-target="#backtest"
+                    hx-indicator="#backtest-indicator">Test against history</button>
+            <a class="button" href="{{ url_for('rules') }}">Cancel</a>
+        </div>
+    </form>
+    <p id="backtest-indicator" class="loading htmx-indicator" role="status">
+        <span class="spinner" aria-hidden="true"></span>Replaying the rule over stored events…
+    </p>
+    <div id="backtest"></div>
+{% endblock content %}

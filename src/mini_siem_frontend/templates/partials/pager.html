@@ -1,16 +1,30 @@
 {% if prev_url or next_url %}
     <nav class="pager" aria-label="Result pages">
-        <button type="button"
-                class="button"
-                {% if prev_url %}hx-get="{{ prev_url }}"{% else %}disabled{% endif %}
-                hx-target="#search-results"
-                hx-swap="innerHTML show:#search-results:top"
-                hx-indicator="#search-indicator">{{ prev_label|default("← Newer") }}</button>
-        <button type="button"
-                class="button"
-                {% if next_url %}hx-get="{{ next_url }}"{% else %}disabled{% endif %}
-                hx-target="#search-results"
-                hx-swap="innerHTML show:#search-results:top"
-                hx-indicator="#search-indicator">{{ next_label|default("Older →") }}</button>
+        {% if plain_pager %}
+            {# Ordinary links, for whole pages (alerts) rather than htmx results. #}
+            {% if prev_url %}
+                <a class="button" href="{{ prev_url }}">{{ prev_label|default("← Newer") }}</a>
+            {% else %}
+                <button type="button" class="button" disabled>{{ prev_label|default("← Newer") }}</button>
+            {% endif %}
+            {% if next_url %}
+                <a class="button" href="{{ next_url }}">{{ next_label|default("Older →") }}</a>
+            {% else %}
+                <button type="button" class="button" disabled>{{ next_label|default("Older →") }}</button>
+            {% endif %}
+        {% else %}
+            <button type="button"
+                    class="button"
+                    {% if prev_url %}hx-get="{{ prev_url }}"{% else %}disabled{% endif %}
+                    hx-target="#search-results"
+                    hx-swap="innerHTML show:#search-results:top"
+                    hx-indicator="#search-indicator">{{ prev_label|default("← Newer") }}</button>
+            <button type="button"
+                    class="button"
+                    {% if next_url %}hx-get="{{ next_url }}"{% else %}disabled{% endif %}
+                    hx-target="#search-results"
+                    hx-swap="innerHTML show:#search-results:top"
+                    hx-indicator="#search-indicator">{{ next_label|default("Older →") }}</button>
+        {% endif %}
     </nav>
 {% endif %}

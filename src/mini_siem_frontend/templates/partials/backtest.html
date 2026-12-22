@@ -1,0 +1,43 @@
+<section class="backtest" aria-label="Backtest result">
+    {% if not result.runs %}
+        <p>There are no stored events with a timestamp to test against.</p>
+    {% else %}
+        <p class="backtest-summary">
+            Running every {{ rule.interval }} from {{ result.since|format_datetime }} to {{ result.until|format_datetime }}
+            ({{ "{:,}".format(result.runs) }} run{{ "" if result.runs == 1 else "s" }}), this rule would have raised
+            <strong>{{ "{:,}".format(result.alerts) }} alert{{ "" if result.alerts == 1 else "s" }}</strong>.
+            {{ "{:,}".format(result.events) }} event{{ "" if result.events == 1 else "s" }} matched its filter.
+        </p>
+        {% if result.first %}
+            <div class="table-wrap">
+                <table class="stats-table">
+                    <thead>
+                        <tr>
+                            <th>at</th>
+                            <th>alert</th>
+                            <th>events</th>
+                            <th class="col-events"><span class="visually-hidden">Events</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for alert in result.first %}
+                            <tr>
+                                <td data-label="at">{{ alert.at|format_datetime }}</td>
+                                <td data-label="alert">{{ alert.summary }}</td>
+                                <td data-label="events">{{ "{:,}".format(alert.count) }}</td>
+                                <td class="col-events">
+                                    {% if alert.query is not none %}
+                                        <a href="{{ url_for('search', query=alert.query) }}" target="_blank" rel="noopener">Events →</a>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% if result.alerts > result.first|length %}
+                <p class="subtle">The first {{ result.first|length }} are shown.</p>
+            {% endif %}
+        {% endif %}
+    {% endif %}
+</section>

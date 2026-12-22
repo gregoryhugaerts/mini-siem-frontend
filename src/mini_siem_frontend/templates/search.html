@@ -27,6 +27,9 @@
             Operators: <code>= != &lt; &gt; &lt;= &gt;= in ~ !~ startswith endswith</code>, combined with <code>and</code>, <code>or</code>, <code>not</code>.
             Count and group with <code>| stats count by data.&lt;path&gt;</code>.
             <a href="https://github.com/gregoryhugaerts/mini-siem/blob/main/docs/query-syntax.md" target="_blank" rel="noopener noreferrer">Syntax reference</a>
+            · <a id="new-rule-link"
+               href="{{ url_for('new_rule') }}"
+               onclick="this.href = '{{ url_for('new_rule') }}?query=' + encodeURIComponent(document.getElementById('query').value)">New rule from this query</a>
         </p>
     </form>
     <p id="search-indicator" class="loading htmx-indicator" role="status">
